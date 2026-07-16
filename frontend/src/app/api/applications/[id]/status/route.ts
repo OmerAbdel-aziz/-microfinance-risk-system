@@ -1,0 +1,44 @@
+import { NextRequest, NextResponse } from "next/server";
+import { updateApplicationStatus } from "@/lib/services/microfinance";
+import type { ApplicationStatus } from "@/lib/types/application";
+
+const VALID_STATUSES: ApplicationStatus[] = [
+  "initial",
+  "pending_visit",
+  "visit_completed",
+  "approved",
+];
+
+export async function PUT(
+  request: NextRequest,
+  { params }: { params: Promise<{ id: string }> }
+) {
+  const { id } = await params;
+
+  const body = await request.json();
+  const { status } = body as { status?: string };
+
+  if (!status || !VALID_STATUSES.includes(status as ApplicationStatus)) {
+    return NextResponse.json(
+      {
+        error: "Invalid status",
+        validStatuses: VALID_STATUSES,
+      },
+      { status: 422 }
+    );
+  }
+
+  const updated = await updateApplicationStatus(
+    id,
+    status as ApplicationStatus
+  );
+
+  if (!updated) {
+    return NextResponse.json(
+      { error: "Application not found" },
+      { status: 404 }
+    );
+  }
+
+  return NextResponse.json(updated);
+}

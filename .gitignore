@@ -1,0 +1,23 @@
+.opencode/plugins/emdash-notifications.js
+
+# Environment
+.env
+
+# Docker
+postgres-data/
+
+# IDE
+.idea/
+.vscode/
+*.iml
+
+# Java
+*.class
+*.jar
+target/
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+
