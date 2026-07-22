@@ -1,4 +1,5 @@
-import { auth } from "@/auth";
+import { auth } from "@/lib/auth";
+import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { cookies } from "next/headers";
 import Link from "next/link";
@@ -16,17 +17,20 @@ import { FileText, ArrowLeft } from "lucide-react";
 import { Button } from "@/components/ui/Button";
 
 export default async function ApplicationsPage() {
-  const session = await auth();
+  const session = await auth.api.getSession({
+    headers: await headers(),
+  });
 
   if (!session?.user) {
     redirect("/login");
   }
 
-  const seedApps = await getUserApplications(session.user.sub ?? "");
+  const userId = session.user.id;
+  const seedApps = await getUserApplications(userId);
   const cookieJar = await cookies();
   const rawCookie = cookieJar.get("mutaman-apps")?.value ?? "";
   const cookieApps = readAppsFromCookie(`mutaman-apps=${rawCookie}`).filter(
-    (a) => a.userId === session.user?.sub
+    (a) => a.userId === userId
   );
 
   const seen = new Set(seedApps.map((a) => a.id));

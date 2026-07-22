@@ -1,4 +1,5 @@
-import { auth } from "@/auth";
+import { auth } from "@/lib/auth";
+import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { cookies } from "next/headers";
 import Link from "next/link";
@@ -22,7 +23,9 @@ function DetailRow({ label, value }: { label: string; value: string }) {
 }
 
 export default async function ApplicationDetailPage({ params }: Props) {
-  const session = await auth();
+  const session = await auth.api.getSession({
+    headers: await headers(),
+  });
 
   if (!session?.user) redirect("/login");
 
@@ -36,7 +39,7 @@ export default async function ApplicationDetailPage({ params }: Props) {
     application = cookieApps.find((a) => a.id === id) ?? null;
   }
 
-  if (!application || application.userId !== session.user.sub) {
+  if (!application || application.userId !== session.user.id) {
     redirect("/applications");
   }
 

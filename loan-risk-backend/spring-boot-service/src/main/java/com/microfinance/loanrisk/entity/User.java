@@ -23,6 +23,9 @@ public class User {
     @Column(nullable = false)
     private UserRole role;
 
+    @Column(name = "better_auth_id", unique = true)
+    private String betterAuthId;
+
     @Column(name = "created_at", nullable = false, updatable = false)
     private Instant createdAt;
 
@@ -42,6 +45,9 @@ public class User {
 
     public UserRole getRole() { return role; }
     public void setRole(UserRole role) { this.role = role; }
+
+    public String getBetterAuthId() { return betterAuthId; }
+    public void setBetterAuthId(String betterAuthId) { this.betterAuthId = betterAuthId; }
 
     public Instant getCreatedAt() { return createdAt; }
 }

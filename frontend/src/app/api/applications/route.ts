@@ -1,18 +1,23 @@
 import { NextRequest, NextResponse } from "next/server";
-import { auth } from "@/auth";
+import { auth } from "@/lib/auth";
+import { headers } from "next/headers";
 import { createApplication, getUserApplications } from "@/lib/services/microfinance";
 import { readAppsFromCookie } from "@/lib/services/cookie-store";
 
 export async function GET(request: NextRequest) {
-  const session = await auth();
-  if (!session?.user?.sub) {
+  const session = await auth.api.getSession({
+    headers: await headers(),
+  });
+
+  if (!session?.user?.id) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
 
-  const seedApps = await getUserApplications(session.user.sub);
+  const userId = session.user.id;
+  const seedApps = await getUserApplications(userId);
   const cookieHeader = request.headers.get("cookie") ?? "";
   const cookieApps = readAppsFromCookie(cookieHeader).filter(
-    (a) => a.userId === session.user?.sub
+    (a) => a.userId === userId
   );
 
   const seen = new Set(seedApps.map((a) => a.id));
@@ -28,14 +33,18 @@ export async function GET(request: NextRequest) {
 }
 
 export async function POST(request: NextRequest) {
-  const session = await auth();
-  if (!session?.user?.sub) {
+  const session = await auth.api.getSession({
+    headers: await headers(),
+  });
+
+  if (!session?.user?.id) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
 
+  const userId = session.user.id;
   const body = await request.json();
 
-  const application = await createApplication(session.user.sub, {
+  const application = await createApplication(userId, {
     address: body.address ?? "",
     activityType: body.activityType ?? "",
     fundingPurpose: body.fundingPurpose ?? "",
@@ -49,7 +58,7 @@ export async function POST(request: NextRequest) {
   const existing = readAppsFromCookie(cookieHeader);
   const updated = [
     ...existing.filter(
-      (a) => !(a.userId === session.user?.sub && a.id === application.id)
+      (a) => !(a.userId === userId && a.id === application.id)
     ),
     application,
   ];

@@ -1,9 +1,9 @@
-import { auth } from "@/auth";
 import { NextResponse } from "next/server";
+import type { NextRequest } from "next/server";
 
-export default auth(() => {
+export default function middleware(_request: NextRequest) {
   return NextResponse.next();
-});
+}
 
 export const config = {
   matcher: [

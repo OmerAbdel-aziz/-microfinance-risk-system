@@ -17,7 +17,6 @@ import type { Application } from "@/lib/types/application";
 
 interface ApplyFormProps {
   userName: string;
-  userNationalId: string;
   userPhone: string;
 }
 
@@ -25,7 +24,6 @@ const FUNDING_PURPOSES = ["Equipment Purchase", "Working Capital", "Business Exp
 
 export default function ApplyForm({
   userName,
-  userNationalId,
   userPhone,
 }: ApplyFormProps) {
   const router = useRouter();
@@ -117,14 +115,10 @@ export default function ApplyForm({
         <form id="apply-form" onSubmit={handleSubmit} className="space-y-6">
           <div>
             <h3 className="font-semibold mb-4">Applicant Information</h3>
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
                 <label className="block text-sm font-medium mb-1.5">Applicant Name</label>
                 <input value={userName} disabled className="w-full h-10 px-3 rounded-md border bg-muted/50 text-sm text-muted-foreground" />
-              </div>
-              <div>
-                <label className="block text-sm font-medium mb-1.5">ID/Passport Number</label>
-                <input value={userNationalId} disabled className="w-full h-10 px-3 rounded-md border bg-muted/50 text-sm text-muted-foreground" />
               </div>
               <div>
                 <label className="block text-sm font-medium mb-1.5">Phone Number</label>

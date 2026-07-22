@@ -1,5 +1,6 @@
 import Link from "next/link";
-import { auth } from "@/auth";
+import { auth } from "@/lib/auth";
+import { headers } from "next/headers";
 import { Button } from "@/components/ui/Button";
 import {
   Card,
@@ -48,8 +49,8 @@ const features = [
 const steps = [
   {
     step: "1",
-    title: "Sign in with Sudapass",
-    description: "Sign in using your Sudapass account to verify your identity automatically.",
+    title: "Create an Account",
+    description: "Register with your email and password to get started.",
   },
   {
     step: "2",
@@ -64,7 +65,9 @@ const steps = [
 ];
 
 export default async function LandingPage() {
-  const session = await auth();
+  const session = await auth.api.getSession({
+    headers: await headers(),
+  });
   const isLoggedIn = !!session?.user;
   const applyHref = isLoggedIn ? "/apply" : "/login";
 
@@ -238,15 +241,13 @@ export default async function LandingPage() {
         </div>
       </section>
 
-
-
       <section className="container mx-auto px-4 py-20">
         <div className="max-w-2xl mx-auto text-center bg-primary/5 rounded-2xl p-10">
           <h2 className="text-2xl md:text-3xl font-bold mb-4">
             Ready to Get Started?
           </h2>
           <p className="text-muted-foreground mb-6 leading-relaxed">
-            Sign in to verify your identity and submit your financing application. The process is simple,
+            Create an account to submit your financing application. The process is simple,
             secure, and takes only a few minutes.
           </p>
           <Link href={applyHref}>

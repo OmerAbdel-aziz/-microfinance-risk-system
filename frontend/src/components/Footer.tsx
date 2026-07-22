@@ -24,7 +24,6 @@ export function Footer() {
                   Products & Projects
                 </Link>
               </li>
-            
               <li>
                 <Link href="/contact" className="hover:text-primary transition-colors">
                   Contact Us
@@ -32,7 +31,7 @@ export function Footer() {
               </li>
               <li>
                 <Link href="/login" className="hover:text-primary transition-colors">
-                  Sign in via Sudapass
+                  Sign In
                 </Link>
               </li>
             </ul>

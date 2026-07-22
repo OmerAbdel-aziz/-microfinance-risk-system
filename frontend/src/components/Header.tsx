@@ -3,7 +3,7 @@
 import Link from "next/link";
 import Image from "next/image";
 import { usePathname } from "next/navigation";
-import { signOut, useSession } from "next-auth/react";
+import { authClient } from "@/lib/auth-client";
 import { Menu, X, User, LogOut, FileText } from "lucide-react";
 import { useState } from "react";
 import { Button } from "@/components/ui/Button";
@@ -22,13 +22,13 @@ const authLinks = [
 ];
 
 export function Header() {
-  const { data: session, status } = useSession();
+  const { data: session, isPending } = authClient.useSession();
   const pathname = usePathname();
   const [mobileOpen, setMobileOpen] = useState(false);
 
-  const isLoggedIn = status === "authenticated" && !!session?.user;
+  const isLoggedIn = !isPending && !!session?.user;
   const userName = session?.user?.name ?? "";
-  const userPhoto = session?.user?.photo;
+  const userImage = session?.user?.image;
 
   return (
     <header className="sticky top-0 z-50 w-full border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
@@ -77,9 +77,9 @@ export function Header() {
           {isLoggedIn ? (
             <>
               <div className="flex items-center gap-2 text-sm text-muted-foreground">
-                {userPhoto && (
+                {userImage && (
                   <Image
-                    src={userPhoto}
+                    src={userImage}
                     alt=""
                     width={28}
                     height={28}
@@ -87,14 +87,14 @@ export function Header() {
                     className="h-7 w-7 rounded-full object-cover"
                   />
                 )}
-                {!userPhoto && (
+                {!userImage && (
                   <div className="flex h-7 w-7 items-center justify-center rounded-full bg-primary/10">
                     <User className="h-4 w-4 text-primary" />
                   </div>
                 )}
                 <span>{userName}</span>
               </div>
-              <Button variant="ghost" size="sm" onClick={() => signOut()}>
+              <Button variant="ghost" size="sm" onClick={() => authClient.signOut()}>
                 <LogOut className="h-4 w-4" />
                 Sign Out
               </Button>
@@ -106,7 +106,7 @@ export function Header() {
                   Sign In
                 </Button>
               </Link>
-              <Link href="/login">
+              <Link href="/register">
                 <Button size="sm">Apply Now</Button>
               </Link>
             </>
@@ -131,9 +131,9 @@ export function Header() {
           <nav className="flex flex-col p-4 gap-3">
             {isLoggedIn && (
               <div className="flex items-center gap-2 px-2 pb-2 text-sm text-muted-foreground border-b">
-                {userPhoto && (
+                {userImage && (
                   <Image
-                    src={userPhoto}
+                    src={userImage}
                     alt=""
                     width={32}
                     height={32}
@@ -141,7 +141,7 @@ export function Header() {
                     className="h-8 w-8 rounded-full object-cover"
                   />
                 )}
-                {!userPhoto && (
+                {!userImage && (
                   <div className="flex h-8 w-8 items-center justify-center rounded-full bg-primary/10">
                     <User className="h-5 w-5 text-primary" />
                   </div>
@@ -190,7 +190,7 @@ export function Header() {
 
             {isLoggedIn ? (
               <button
-                onClick={() => signOut()}
+                onClick={() => authClient.signOut()}
                 className="flex items-center gap-2 text-sm font-medium text-destructive hover:text-destructive/90 px-2 py-1 mt-2 border-t pt-3"
               >
                 <LogOut className="h-4 w-4" />
@@ -200,10 +200,10 @@ export function Header() {
               <div className="flex flex-col gap-2 pt-2 border-t">
                 <Link href="/login" onClick={() => setMobileOpen(false)}>
                   <Button variant="outline" className="w-full">
-                  Sudapass
+                    Sign In
                   </Button>
                 </Link>
-                <Link href="/login" onClick={() => setMobileOpen(false)}>
+                <Link href="/register" onClick={() => setMobileOpen(false)}>
                   <Button className="w-full">Apply Now</Button>
                 </Link>
               </div>
