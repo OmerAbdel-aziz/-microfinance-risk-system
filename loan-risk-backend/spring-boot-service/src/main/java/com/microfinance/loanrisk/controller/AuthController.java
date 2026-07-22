@@ -26,7 +26,7 @@ public class AuthController {
     @PostMapping("/register")
     public ResponseEntity<?> register(@Valid @RequestBody RegisterRequest request) {
         return authService.register(request)
-                .<ResponseEntity<?>>map(ResponseEntity::created)
+                .<ResponseEntity<?>>map(auth -> ResponseEntity.status(201).body((Object) auth))
                 .orElseGet(() -> ResponseEntity
                         .status(409)
                         .body(Map.of("error", "Email already exists")));
