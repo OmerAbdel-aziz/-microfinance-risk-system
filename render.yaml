@@ -1,0 +1,40 @@
+services:
+  # Spring Boot REST API
+  - type: web
+    name: spring-boot-api
+    runtime: docker
+    dockerfilePath: ./loan-risk-backend/spring-boot-service/Dockerfile
+    dockerContext: ./loan-risk-backend/spring-boot-service
+    healthCheckPath: /health
+    envVars:
+      - key: PORT
+        value: 8080
+      - key: SPRING_DATASOURCE_URL
+        sync: false # Set manually: jdbc:postgresql://<supabase-host>:5432/postgres
+      - key: SPRING_DATASOURCE_USERNAME
+        sync: false # Set manually: your Supabase/Neon username
+      - key: SPRING_DATASOURCE_PASSWORD
+        sync: false # Set manually: your Supabase/Neon password
+      - key: POSTGRES_DB
+        value: postgres
+
+  # Python ML Risk Service
+  - type: web
+    name: ml-risk-service
+    runtime: docker
+    dockerfilePath: ./loan-risk-backend/ml-service/Dockerfile
+    dockerContext: ./loan-risk-backend/ml-service
+    healthCheckPath: /health
+    envVars:
+      - key: PORT
+        value: 8000
+      - key: RABBITMQ_HOST
+        sync: false # Set manually: <your-cloudamqp-host>.rmq.cloudamqp.com
+      - key: RABBITMQ_PORT
+        value: "5672"
+      - key: RABBITMQ_USER
+        sync: false # Set manually: your CloudAMQP username
+      - key: RABBITMQ_PASSWORD
+        sync: false # Set manually: your CloudAMQP password
+      - key: MODEL_DIR
+        value: /app/models

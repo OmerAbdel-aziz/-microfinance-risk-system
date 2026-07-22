@@ -3,6 +3,8 @@ from pathlib import Path
 
 
 class Settings:
+    PORT: int = int(os.getenv("PORT", "8000"))
+
     RABBITMQ_HOST: str = os.getenv("RABBITMQ_HOST", "rabbitmq")
     RABBITMQ_PORT: int = int(os.getenv("RABBITMQ_PORT", "5672"))
     RABBITMQ_USER: str = os.getenv("RABBITMQ_USER", "guest")

@@ -120,10 +120,12 @@ export default function ApplyForm({
                 <label className="block text-sm font-medium mb-1.5">Applicant Name</label>
                 <input value={userName} disabled className="w-full h-10 px-3 rounded-md border bg-muted/50 text-sm text-muted-foreground" />
               </div>
-              <div>
-                <label className="block text-sm font-medium mb-1.5">Phone Number</label>
-                <input value={userPhone} disabled className="w-full h-10 px-3 rounded-md border bg-muted/50 text-sm text-muted-foreground" />
-              </div>
+              {userPhone && (
+                <div>
+                  <label className="block text-sm font-medium mb-1.5">Phone Number</label>
+                  <input value={userPhone} disabled className="w-full h-10 px-3 rounded-md border bg-muted/50 text-sm text-muted-foreground" />
+                </div>
+              )}
             </div>
           </div>
 
