@@ -145,12 +145,12 @@ describe("Borrower Proxy Routes", () => {
       expect(body.id).toBe("new-app-123");
     });
 
-    it("should inject userId into request body", async () => {
+    it("should forward only validated fields to backend", async () => {
       const userId = "user-123";
       const session = createMockSession({ userId, role: "BORROWER" });
       const request = createMockRequest({
         method: "POST",
-        body: { track: "BUSINESS" },
+        body: { track: "BUSINESS", formData: { foo: "bar" } },
       });
 
       vi.mocked(auth.api.getSession).mockResolvedValue(session);
@@ -161,7 +161,38 @@ describe("Borrower Proxy Routes", () => {
       await POST(request);
 
       const forwardedBody = JSON.parse(fetchSpy.mock.calls[0][1].body);
-      expect(forwardedBody.userId).toBe(userId);
+      expect(forwardedBody).toEqual({ track: "BUSINESS", formData: { foo: "bar" } });
+      expect(forwardedBody.userId).toBeUndefined();
+    });
+
+    it("should return 400 when track is missing", async () => {
+      const session = createMockSession({ userId: "user-123", role: "BORROWER" });
+      const request = createMockRequest({
+        method: "POST",
+        body: { formData: {} },
+      });
+
+      vi.mocked(auth.api.getSession).mockResolvedValue(session);
+
+      const response = await POST(request);
+
+      expect(response.status).toBe(400);
+      const body = await response.json();
+      expect(body.error).toBe("Invalid request body");
+    });
+
+    it("should return 400 when track is invalid", async () => {
+      const session = createMockSession({ userId: "user-123", role: "BORROWER" });
+      const request = createMockRequest({
+        method: "POST",
+        body: { track: "INVALID" },
+      });
+
+      vi.mocked(auth.api.getSession).mockResolvedValue(session);
+
+      const response = await POST(request);
+
+      expect(response.status).toBe(400);
     });
 
     it("should return 401 when session is missing", async () => {

@@ -14,6 +14,12 @@ const ApplicationsSchema = z.array(ApplicationSchema);
 
 type Application = z.infer<typeof ApplicationSchema>;
 
+const DecisionResponseSchema = z.object({
+  success: z.boolean(),
+  applicationId: z.string(),
+  decision: z.string(),
+});
+
 const TRACK_VALUES = ["PERSONAL", "BUSINESS"] as const;
 
 function getProxyUrl(role: string, path: string): string {
@@ -109,5 +115,11 @@ export async function makeDecision(
     body: JSON.stringify(decision),
   });
 
-  return handleResponse(response, (data) => data as { success: boolean; applicationId: string; decision: string });
+  return handleResponse(response, (data) => {
+    const result = DecisionResponseSchema.safeParse(data);
+    if (!result.success) {
+      throw new Error("Invalid response format");
+    }
+    return result.data;
+  });
 }

@@ -4,6 +4,14 @@ import { generateBffToken } from "@/lib/token";
 
 const BACKEND_URL = process.env.BACKEND_URL || "http://localhost:8080";
 
+async function safeJson(response: Response): Promise<unknown> {
+  try {
+    return await response.json();
+  } catch {
+    return { error: "Upstream service returned invalid response" };
+  }
+}
+
 export async function GET(request: NextRequest) {
   const session = await auth.api.getSession({
     headers: request.headers,
@@ -31,6 +39,6 @@ export async function GET(request: NextRequest) {
     },
   });
 
-  const data = await response.json();
+  const data = await safeJson(response);
   return NextResponse.json(data, { status: response.status });
 }

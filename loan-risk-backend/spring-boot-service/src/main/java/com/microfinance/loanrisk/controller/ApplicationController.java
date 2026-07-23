@@ -90,14 +90,12 @@ public class ApplicationController {
         UUID userId = UUID.fromString(ctx.getUserId());
 
         User user = userRepository.findById(userId)
-                .orElseGet(() -> {
-                    User newUser = new User();
-                    newUser.setId(userId);
-                    newUser.setEmail("unknown@example.com");
-                    newUser.setPasswordHash("");
-                    newUser.setRole(com.microfinance.loanrisk.enums.UserRole.BORROWER);
-                    return userRepository.save(newUser);
-                });
+                .orElse(null);
+
+        if (user == null) {
+            return ResponseEntity.status(404)
+                    .body(Map.of("error", "User not found"));
+        }
 
         Application app = new Application();
         app.setUser(user);

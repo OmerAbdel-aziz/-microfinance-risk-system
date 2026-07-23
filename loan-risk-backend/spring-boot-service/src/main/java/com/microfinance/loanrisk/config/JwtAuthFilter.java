@@ -5,6 +5,7 @@ import io.jsonwebtoken.ExpiredJwtException;
 import io.jsonwebtoken.Jwts;
 import io.jsonwebtoken.security.Keys;
 import io.jsonwebtoken.security.SignatureException;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
@@ -16,7 +17,11 @@ import javax.crypto.SecretKey;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.util.List;
+import java.util.Map;
 
+
+
+// This is a Middleware that avlidates the Authentication of the user Requests by extracting the user id and role from the 
 public class JwtAuthFilter extends OncePerRequestFilter {
 
     private static final String BEARER_PREFIX = "Bearer ";
@@ -25,6 +30,8 @@ public class JwtAuthFilter extends OncePerRequestFilter {
             "/api/v1/users/",
             "/health"
     );
+
+    private static final ObjectMapper objectMapper = new ObjectMapper();
 
     private final SecretKey jwtKey;
 
@@ -93,6 +100,6 @@ public class JwtAuthFilter extends OncePerRequestFilter {
     private void sendError(HttpServletResponse response, int status, String message) throws IOException {
         response.setStatus(status);
         response.setContentType(MediaType.APPLICATION_JSON_VALUE);
-        response.getWriter().write("{\"error\":\"" + message + "\"}");
+        objectMapper.writeValue(response.getOutputStream(), Map.of("error", message));
     }
 }

@@ -4,7 +4,7 @@ vi.mock("next/navigation", () => ({
   useRouter: vi.fn(),
 }));
 
-import { getApplications, getApplicationById, createApplication } from "@/lib/api-client";
+import { getApplications, getApplicationById, createApplication, makeDecision } from "@/lib/api-client";
 
 describe("API Client — Zod Validation", () => {
   beforeEach(() => {
@@ -123,6 +123,36 @@ describe("API Client — Zod Validation", () => {
       };
 
       await expect(createApplication(invalidInput as any)).rejects.toThrow("Invalid input");
+    });
+  });
+
+  describe("makeDecision", () => {
+    it("should return validated decision response", async () => {
+      const mockResponse = {
+        success: true,
+        applicationId: "app-123",
+        decision: "APPROVED",
+      };
+
+      vi.spyOn(global, "fetch").mockResolvedValue(
+        new Response(JSON.stringify(mockResponse), { status: 200 })
+      );
+
+      const result = await makeDecision("app-123", { type: "APPROVED", reason: "" });
+
+      expect(result.success).toBe(true);
+      expect(result.applicationId).toBe("app-123");
+      expect(result.decision).toBe("APPROVED");
+    });
+
+    it("should throw error when response is invalid", async () => {
+      vi.spyOn(global, "fetch").mockResolvedValue(
+        new Response(JSON.stringify({ unexpected: "shape" }), { status: 200 })
+      );
+
+      await expect(
+        makeDecision("app-123", { type: "APPROVED", reason: "" })
+      ).rejects.toThrow("Invalid response format");
     });
   });
 });

@@ -115,6 +115,38 @@ describe("Officer Proxy Routes", () => {
       expect(response.status).toBe(200);
     });
 
+    it("should return 400 when decision type is invalid", async () => {
+      const session = createMockSession({ userId: "officer-1", role: "OFFICER" });
+      const request = createMockRequest({
+        method: "POST",
+        params: { id: "app-123" },
+        body: { type: "INVALID_TYPE", reason: "" },
+      });
+
+      vi.mocked(auth.api.getSession).mockResolvedValue(session);
+
+      const response = await decisionPOST(request, { params: { id: "app-123" } });
+
+      expect(response.status).toBe(400);
+      const body = await response.json();
+      expect(body.error).toBe("Invalid request body");
+    });
+
+    it("should return 400 when type is missing", async () => {
+      const session = createMockSession({ userId: "officer-1", role: "OFFICER" });
+      const request = createMockRequest({
+        method: "POST",
+        params: { id: "app-123" },
+        body: { reason: "some reason" },
+      });
+
+      vi.mocked(auth.api.getSession).mockResolvedValue(session);
+
+      const response = await decisionPOST(request, { params: { id: "app-123" } });
+
+      expect(response.status).toBe(400);
+    });
+
     it("should return 401 when session is missing for decision", async () => {
       const request = createMockRequest({
         method: "POST",
